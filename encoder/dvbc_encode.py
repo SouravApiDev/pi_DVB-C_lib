@@ -58,8 +58,10 @@ def main():
     parser.add_argument("--qam", type=int, choices=(16, 32, 64, 128, 256), default=64)
     parser.add_argument("--seconds", type=float, default=0.25)
     args = parser.parse_args()
-    if args.symbol_rate < 1 or not 0 < args.seconds <= 5:
-        parser.error("Use a positive symbol rate and a duration greater than 0 and at most 5 seconds.")
+    if args.symbol_rate < 1 or not 0 < args.seconds <= 60:
+        parser.error("Use a positive symbol rate and a duration greater than 0 and at most 60 seconds.")
+    if args.seconds * args.symbol_rate * 16 > 600_000_000:
+        parser.error("I/Q output exceeds 600 MB. Choose a shorter duration or lower symbol rate.")
     try:
         encode(args)
     except (OSError, ValueError, RuntimeError, AttributeError) as error:
