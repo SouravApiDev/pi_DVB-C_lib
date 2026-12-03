@@ -94,6 +94,40 @@ Check for an RF signal around the configured center and measure its
 spectrum. A signal in this step establishes only GPIO output of the test
 waveform. It cannot establish DVB-C lock.
 
+## 4. Run the low-symbol-rate DVB-C GPIO experiment
+
+This path creates two small video services, uses the DVB-C encoder to
+produce a framed I/Q file, then asks rpitx to play that file once on
+BCM GPIO 4 (physical pin 7). It is separate from the synthetic QAM probe
+above. The chosen rate is 96,000 symbols/s and 192,000 I/Q samples/s.
+The generated I/Q file uses 1.54 MB per second. There is no automatic
+transmission during build.
+
+Verify GNU Radio and gr-dvbc are available, then build on a machine with
+FFmpeg and Python. Copy just the I/Q file to the Pi if building elsewhere.
+
+```sh
+python3 gpio_lab.py plan
+python3 gpio_lab.py build --seconds 15
+python3 lab.py inspect gpio-dvbc.ts
+```
+
+The inspector should list **GPIO Test One** and **GPIO Test Two**.
+On the Pi, with the GPIO RF measurement setup described above, use:
+
+```sh
+read -r -p 'Authorized bench frequency in Hz: ' TEST_HZ
+sudo python3 gpio_lab.py send --sendiq "$HOME/rpitx/sendiq" \
+  --frequency-hz "${TEST_HZ:?Enter the bench frequency in Hz}"
+```
+
+The send command plays the file once and exits. For a receiver experiment,
+check whether the receiver allows entering 96 ksym/s and 64-QAM. Use a
+filtered, attenuated RF bench connection and start the receive test during
+playback. Record tuner lock, found services and decoded video as separate
+results. This profile is experimental and has not been validated on a
+Pi or a cable tuner.
+
 ## What is proven where
 
 - Local Python checks verified the rate calculator and the size and numeric
@@ -105,7 +139,7 @@ waveform. It cannot establish DVB-C lock.
 
 ## Licensing
 
-The top-level CLI and documentation are covered by the repository's MIT
+The top-level CLIs and documentation are covered by the repository's MIT
 license. The standalone encoder in `encoder/` is GPL-3.0-or-later.
 See [encoder/COPYING](encoder/COPYING). External tools and libraries carry
 their own licenses.
