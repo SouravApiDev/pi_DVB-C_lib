@@ -31,6 +31,15 @@ jobs:
         run: |
           cd "$GITHUB_WORKSPACE"
           /usr/bin/python3 gpio_lab.py plan
-          /usr/bin/python3 gpio_lab.py build --seconds 2 --ts "$RUNNER_TEMP/gpio.ts" --iq "$RUNNER_TEMP/gpio.cf32"
+          /usr/bin/python3 gpio_lab.py build --seconds 15 --ts "$RUNNER_TEMP/gpio.ts" --iq "$RUNNER_TEMP/gpio.cf32"
           /usr/bin/python3 lab.py inspect "$RUNNER_TEMP/gpio.ts"
-          test "$(stat -c %s "$RUNNER_TEMP/gpio.cf32")" = 3072000
+          test "$(stat -c %s "$RUNNER_TEMP/gpio.cf32")" = 23040000
+      - name: Upload transport stream and I/Q
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gpio-dvbc-capture
+          path: |
+            ${{ runner.temp }}/gpio.ts
+            ${{ runner.temp }}/gpio.cf32
+          if-no-files-found: error
+          retention-days: 14
